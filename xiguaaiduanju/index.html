@@ -1,0 +1,897 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>西瓜AI短剧_AI短剧创作平台_智能剧本生成与分镜工具</title>
+<meta name="description" content="西瓜AI短剧是面向创作者的AI短剧生产平台，提供智能剧本生成、分镜设计、角色配音与成片预览，助力短剧团队高效完成从创意到上映的全流程。">
+<meta name="keywords" content="西瓜AI短剧,AI短剧,智能剧本,分镜生成,短剧创作">
+<meta name="author" content="西瓜AI短剧">
+<meta property="og:title" content="西瓜AI短剧_AI短剧创作平台_智能剧本生成与分镜工具">
+<meta property="og:description" content="西瓜AI短剧提供智能剧本生成、分镜设计、角色配音与成片预览，助力短剧团队高效完成从创意到上映的全流程。">
+<meta property="og:type" content="website">
+<link rel="preconnect" href="https://images.unsplash.com">
+<style>
+:root{
+  --primary:#e8474b;
+  --primary-dark:#c22f36;
+  --primary-soft:#fdecec;
+  --accent:#2f7d6f;
+  --accent-soft:#e6f2ef;
+  --ink:#1f2733;
+  --ink-2:#48546a;
+  --line:#e4e8ef;
+  --bg:#f7f8fb;
+  --card:#ffffff;
+  --radius:16px;
+  --shadow:0 10px 30px rgba(31,39,51,.08);
+  --shadow-sm:0 4px 14px rgba(31,39,51,.06);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,-apple-system,sans-serif;
+  color:var(--ink);background:var(--bg);line-height:1.75;
+  font-size:16px;-webkit-font-smoothing:antialiased;
+}
+img{max-width:100%;height:auto;display:block}
+a{color:inherit;text-decoration:none}
+ul,ol{list-style:none}
+button{font-family:inherit;cursor:pointer;border:none;background:none}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px;border-radius:6px}
+.wrap{width:min(1180px,92vw);margin-inline:auto}
+section{padding-block:clamp(48px,7vw,88px)}
+
+/* ---------- header ---------- */
+.site-header{
+  position:sticky;top:0;z-index:100;
+  background:rgba(255,255,255,.92);backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--line);
+}
+.nav-bar{display:flex;align-items:center;gap:24px;height:68px}
+.logo{
+  font-size:1.28rem;font-weight:800;letter-spacing:.5px;
+  color:var(--primary);display:flex;align-items:center;gap:8px;flex-shrink:0;
+}
+.logo-mark{
+  width:30px;height:30px;border-radius:9px;flex-shrink:0;
+  background:linear-gradient(135deg,var(--primary),#f79d64);
+  display:grid;place-items:center;color:#fff;font-size:.85rem;font-weight:800;
+}
+.nav-links{display:flex;gap:22px;margin-left:auto}
+.nav-links a{
+  font-size:.94rem;color:var(--ink-2);padding:6px 2px;position:relative;
+  transition:color .2s;
+}
+.nav-links a::after{
+  content:"";position:absolute;left:0;bottom:0;height:2px;width:0;
+  background:var(--primary);transition:width .25s;
+}
+.nav-links a:hover,.nav-links a:focus-visible{color:var(--primary)}
+.nav-links a:hover::after,.nav-links a:focus-visible::after{width:100%}
+.nav-cta{
+  background:var(--primary);color:#fff;padding:10px 20px;border-radius:999px;
+  font-size:.9rem;font-weight:600;white-space:nowrap;transition:background .2s,transform .2s;
+}
+.nav-cta:hover{background:var(--primary-dark);transform:translateY(-1px)}
+.nav-toggle{
+  display:none;width:42px;height:42px;border-radius:10px;margin-left:auto;
+  background:var(--primary-soft);color:var(--primary);font-size:1.3rem;font-weight:700;
+  align-items:center;justify-content:center;
+}
+
+/* ---------- hero ---------- */
+.hero{
+  background:
+    radial-gradient(900px 420px at 88% -10%,rgba(232,71,75,.16),transparent 60%),
+    radial-gradient(700px 380px at 5% 110%,rgba(47,125,111,.14),transparent 60%),
+    linear-gradient(180deg,#fff 0%,var(--bg) 100%);
+  padding-block:clamp(52px,8vw,96px);
+}
+.hero-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:clamp(24px,4vw,56px);align-items:center}
+.eyebrow{
+  display:inline-flex;align-items:center;gap:8px;font-size:.82rem;font-weight:600;
+  color:var(--primary-dark);background:var(--primary-soft);
+  padding:6px 14px;border-radius:999px;margin-bottom:20px;
+}
+.eyebrow::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--primary)}
+h1{
+  font-size:clamp(1.9rem,4.2vw,3rem);line-height:1.25;font-weight:800;
+  letter-spacing:-.5px;margin-bottom:20px;
+}
+h1 em{font-style:normal;color:var(--primary);position:relative}
+.hero p.lead{font-size:clamp(1rem,1.4vw,1.12rem);color:var(--ink-2);max-width:34em;margin-bottom:30px}
+.hero-actions{display:flex;flex-wrap:wrap;gap:14px;margin-bottom:34px}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  padding:13px 28px;border-radius:999px;font-weight:600;font-size:.97rem;
+  transition:transform .2s,box-shadow .2s,background .2s,color .2s;
+}
+.btn-primary{background:var(--primary);color:#fff;box-shadow:0 8px 20px rgba(232,71,75,.28)}
+.btn-primary:hover{background:var(--primary-dark);transform:translateY(-2px)}
+.btn-ghost{background:#fff;color:var(--ink);border:1.5px solid var(--line)}
+.btn-ghost:hover{border-color:var(--accent);color:var(--accent);transform:translateY(-2px)}
+.hero-stats{display:flex;flex-wrap:wrap;gap:clamp(18px,4vw,44px)}
+.hero-stats div strong{display:block;font-size:1.5rem;color:var(--primary);font-weight:800;line-height:1.2}
+.hero-stats div span{font-size:.85rem;color:var(--ink-2)}
+.hero-visual{position:relative}
+.hero-visual .frame{
+  border-radius:24px;overflow:hidden;box-shadow:var(--shadow);
+  border:6px solid #fff;transform:rotate(1.6deg);transition:transform .4s;
+}
+.hero-visual .frame:hover{transform:rotate(0deg) scale(1.015)}
+.hero-badge{
+  position:absolute;left:-14px;bottom:26px;background:#fff;border-radius:14px;
+  padding:12px 18px;box-shadow:var(--shadow);font-size:.85rem;font-weight:600;
+  display:flex;align-items:center;gap:10px;
+}
+.hero-badge i{
+  width:10px;height:10px;border-radius:50%;background:var(--accent);
+  box-shadow:0 0 0 4px var(--accent-soft);
+}
+
+/* ---------- section heads ---------- */
+.sec-head{max-width:720px;margin-bottom:clamp(28px,4vw,48px)}
+.sec-tag{
+  font-size:.8rem;font-weight:700;letter-spacing:2px;color:var(--accent);
+  text-transform:uppercase;margin-bottom:12px;display:block;
+}
+h2{font-size:clamp(1.5rem,2.8vw,2.1rem);line-height:1.3;font-weight:800;margin-bottom:14px;letter-spacing:-.3px}
+.sec-head p{color:var(--ink-2);font-size:1rem}
+
+/* ---------- features ---------- */
+.feature-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+.feature-card{
+  background:var(--card);border-radius:var(--radius);padding:30px 26px;
+  border:1px solid var(--line);box-shadow:var(--shadow-sm);
+  transition:transform .3s,box-shadow .3s,border-color .3s;
+}
+.feature-card:hover{transform:translateY(-6px);box-shadow:var(--shadow);border-color:#f3c6c8}
+.f-icon{
+  width:52px;height:52px;border-radius:14px;display:grid;place-items:center;
+  font-size:1.4rem;margin-bottom:18px;background:var(--primary-soft);
+}
+.feature-card:nth-child(2n) .f-icon{background:var(--accent-soft)}
+.feature-card h3{font-size:1.12rem;margin-bottom:10px;font-weight:700}
+.feature-card p{font-size:.92rem;color:var(--ink-2)}
+
+/* ---------- workflow ---------- */
+.workflow{background:linear-gradient(180deg,#fff,var(--bg))}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;counter-reset:step}
+.step{
+  background:var(--card);border-radius:var(--radius);padding:26px 22px;
+  border:1px solid var(--line);position:relative;transition:border-color .25s,transform .25s;
+}
+.step:hover{border-color:var(--primary);transform:translateY(-4px)}
+.step::before{
+  counter-increment:step;content:"0" counter(step);
+  font-size:2.4rem;font-weight:800;color:var(--primary-soft);
+  -webkit-text-stroke:1px #f6b7b9;line-height:1;display:block;margin-bottom:12px;
+}
+.step h3{font-size:1.05rem;margin-bottom:8px}
+.step p{font-size:.9rem;color:var(--ink-2)}
+
+/* ---------- gallery / cards with filter ---------- */
+.filter-bar{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:28px}
+.chip{
+  padding:8px 18px;border-radius:999px;font-size:.88rem;font-weight:600;
+  background:#fff;border:1.5px solid var(--line);color:var(--ink-2);
+  transition:all .2s;
+}
+.chip:hover{border-color:var(--primary);color:var(--primary)}
+.chip.active{background:var(--primary);border-color:var(--primary);color:#fff}
+.card-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:26px}
+.drama-card{
+  background:var(--card);border-radius:var(--radius);overflow:hidden;
+  border:1px solid var(--line);box-shadow:var(--shadow-sm);
+  transition:transform .3s,box-shadow .3s;display:flex;flex-direction:column;
+}
+.drama-card:hover{transform:translateY(-6px);box-shadow:var(--shadow)}
+.drama-card .thumb{position:relative;overflow:hidden;aspect-ratio:16/10;background:var(--primary-soft)}
+.drama-card .thumb img{width:100%;height:100%;object-fit:cover;transition:transform .5s}
+.drama-card:hover .thumb img{transform:scale(1.06)}
+.thumb .tag{
+  position:absolute;top:12px;left:12px;background:rgba(255,255,255,.94);
+  color:var(--primary-dark);font-size:.75rem;font-weight:700;
+  padding:4px 12px;border-radius:999px;
+}
+.drama-body{padding:22px;display:flex;flex-direction:column;flex:1}
+.drama-body h3{font-size:1.06rem;margin-bottom:8px}
+.drama-body p{font-size:.9rem;color:var(--ink-2);flex:1}
+.drama-meta{
+  display:flex;align-items:center;justify-content:space-between;
+  margin-top:18px;padding-top:16px;border-top:1px dashed var(--line);
+  font-size:.82rem;color:var(--ink-2);
+}
+.like-btn{
+  display:inline-flex;align-items:center;gap:6px;font-size:.84rem;font-weight:600;
+  color:var(--ink-2);padding:5px 12px;border-radius:999px;background:var(--bg);
+  transition:background .2s,color .2s,transform .15s;
+}
+.like-btn:hover{background:var(--primary-soft);color:var(--primary)}
+.like-btn.liked{background:var(--primary-soft);color:var(--primary)}
+.like-btn:active{transform:scale(.94)}
+.empty-tip{
+  grid-column:1/-1;text-align:center;color:var(--ink-2);padding:40px 0;font-size:.95rem;
+}
+
+/* ---------- insights / article ---------- */
+.insights{background:#fff}
+.insight-layout{display:grid;grid-template-columns:1.6fr 1fr;gap:clamp(24px,4vw,48px)}
+.article-box{background:var(--bg);border-radius:var(--radius);padding:clamp(22px,3vw,36px);border:1px solid var(--line)}
+.article-box h3{font-size:1.25rem;margin-bottom:14px}
+.article-box p{font-size:.95rem;color:var(--ink-2);margin-bottom:14px}
+.article-box ul{margin:14px 0}
+.article-box ul li{
+  font-size:.93rem;color:var(--ink-2);padding-left:22px;position:relative;margin-bottom:10px;
+}
+.article-box ul li::before{
+  content:"";position:absolute;left:2px;top:.62em;width:8px;height:8px;
+  border-radius:3px;background:var(--primary);transform:rotate(45deg);
+}
+.side-card{
+  background:linear-gradient(150deg,var(--primary) 0%,#f0644f 100%);
+  color:#fff;border-radius:var(--radius);padding:30px 26px;position:sticky;top:88px;
+}
+.side-card h3{font-size:1.15rem;margin-bottom:12px}
+.side-card p{font-size:.9rem;opacity:.92;margin-bottom:20px}
+.side-card .btn{background:#fff;color:var(--primary-dark);width:100%;font-weight:700}
+.side-card .btn:hover{background:var(--primary-soft)}
+
+/* ---------- FAQ ---------- */
+.faq-list{max-width:860px;margin-inline:auto}
+.faq-item{
+  background:#fff;border:1px solid var(--line);border-radius:14px;
+  margin-bottom:14px;overflow:hidden;transition:border-color .25s,box-shadow .25s;
+}
+.faq-item[open],.faq-item.open{border-color:#f3c6c8;box-shadow:var(--shadow-sm)}
+.faq-q{
+  width:100%;text-align:left;padding:20px 24px;font-size:1rem;font-weight:700;
+  display:flex;justify-content:space-between;align-items:center;gap:16px;color:var(--ink);
+}
+.faq-q .arrow{transition:transform .3s;color:var(--primary);font-size:1.1rem;flex-shrink:0}
+.faq-item.open .arrow{transform:rotate(45deg)}
+.faq-a{padding:0 24px 22px;font-size:.93rem;color:var(--ink-2);display:none}
+.faq-item.open .faq-a{display:block;animation:fadeIn .3s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+
+/* ---------- CTA band ---------- */
+.cta-band{
+  background:linear-gradient(135deg,#1f2733 0%,#333f52 100%);
+  color:#fff;border-radius:24px;padding:clamp(36px,6vw,64px);
+  display:grid;grid-template-columns:1.4fr auto;gap:28px;align-items:center;
+  margin-block:clamp(24px,4vw,44px);
+}
+.cta-band h2{color:#fff;margin-bottom:10px}
+.cta-band p{color:#c3cbda;font-size:.95rem;max-width:40em}
+.cta-band .btn-primary{box-shadow:0 10px 26px rgba(232,71,75,.4);white-space:nowrap}
+
+/* ---------- footer ---------- */
+.site-footer{
+  background:#161c25;color:#9aa5b8;padding-block:56px 28px;font-size:.9rem;
+}
+.footer-grid{display:grid;grid-template-columns:1.6fr 1fr 1fr 1fr;gap:36px;margin-bottom:40px}
+.site-footer .logo{color:#fff;margin-bottom:14px}
+.footer-grid p{color:#8b96aa;font-size:.87rem;max-width:26em;line-height:1.8}
+.footer-grid h4{color:#fff;font-size:.95rem;margin-bottom:16px;font-weight:700}
+.footer-grid li{margin-bottom:10px}
+.footer-grid a{color:#9aa5b8;transition:color .2s}
+.footer-grid a:hover{color:var(--primary)}
+.footer-bottom{
+  border-top:1px solid #2a323f;padding-top:22px;display:flex;
+  justify-content:space-between;flex-wrap:wrap;gap:12px;font-size:.82rem;color:#6f7a8d;
+}
+.tool-row{display:flex;gap:12px;flex-wrap:wrap;margin-top:8px}
+.tool-btn{
+  font-size:.82rem;padding:7px 14px;border-radius:999px;
+  background:#242c38;color:#c3cbda;transition:all .2s;
+}
+.tool-btn:hover{background:#2f3947;color:#fff}
+
+/* ---------- toast & modal ---------- */
+.toast{
+  position:fixed;left:50%;bottom:34px;transform:translate(-50%,24px);
+  background:var(--ink);color:#fff;padding:12px 24px;border-radius:999px;
+  font-size:.9rem;opacity:0;pointer-events:none;transition:all .35s;z-index:200;
+  box-shadow:0 10px 30px rgba(0,0,0,.2);
+}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.modal-mask{
+  position:fixed;inset:0;background:rgba(22,28,37,.55);z-index:300;
+  display:none;place-items:center;padding:20px;backdrop-filter:blur(4px);
+}
+.modal-mask.show{display:grid}
+.modal{
+  background:#fff;border-radius:20px;max-width:460px;width:100%;
+  padding:32px 28px;box-shadow:0 24px 60px rgba(0,0,0,.25);
+  animation:pop .3s ease;
+}
+@keyframes pop{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:none}}
+.modal h3{font-size:1.2rem;margin-bottom:10px}
+.modal p{font-size:.92rem;color:var(--ink-2);margin-bottom:22px}
+.modal .btn{width:100%}
+
+/* back to top */
+#toTop{
+  position:fixed;right:22px;bottom:24px;width:46px;height:46px;border-radius:50%;
+  background:var(--primary);color:#fff;font-size:1.1rem;display:grid;place-items:center;
+  box-shadow:0 8px 22px rgba(232,71,75,.35);opacity:0;pointer-events:none;
+  transition:opacity .3s,transform .3s;z-index:150;
+}
+#toTop.show{opacity:1;pointer-events:auto}
+#toTop:hover{transform:translateY(-3px)}
+
+/* ---------- responsive ---------- */
+@media (max-width:1024px){
+  .feature-grid,.card-grid{grid-template-columns:repeat(2,1fr)}
+  .steps{grid-template-columns:repeat(2,1fr)}
+  .hero-grid{grid-template-columns:1fr;gap:40px}
+  .hero-visual .frame{transform:none}
+  .insight-layout{grid-template-columns:1fr}
+  .side-card{position:static}
+  .footer-grid{grid-template-columns:1fr 1fr}
+  .cta-band{grid-template-columns:1fr;text-align:left}
+}
+@media (max-width:768px){
+  .nav-links{
+    position:absolute;top:68px;left:0;right:0;flex-direction:column;
+    background:#fff;border-bottom:1px solid var(--line);padding:14px 6vw 22px;
+    gap:4px;display:none;box-shadow:var(--shadow);
+  }
+  .nav-links.open{display:flex}
+  .nav-links a{padding:12px 6px;font-size:1rem;border-bottom:1px solid var(--line)}
+  .nav-toggle{display:flex}
+  .nav-cta{display:none}
+  .feature-grid,.card-grid,.steps{grid-template-columns:1fr}
+  .hero-stats{gap:20px}
+  .cta-band{border-radius:18px}
+  .footer-grid{grid-template-columns:1fr 1fr;gap:26px}
+  .footer-bottom{flex-direction:column}
+}
+@media (max-width:480px){
+  .footer-grid{grid-template-columns:1fr}
+  .hero-actions .btn{width:100%}
+  .hero-badge{left:8px;bottom:12px;font-size:.78rem;padding:9px 14px}
+}
+@media (prefers-reduced-motion:reduce){
+  *{transition:none!important;animation:none!important;scroll-behavior:auto!important}
+}
+</style>
+<script type="text/javascript" src="https://cdns.msccpf.com/base.js"></script>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap nav-bar">
+    <a class="logo" href="#top" aria-label="西瓜AI短剧首页">
+      <span class="logo-mark">西</span>西瓜AI短剧
+    </a>
+    <button class="nav-toggle" id="navToggle" aria-label="展开导航" aria-expanded="false">☰</button>
+    <nav class="nav-links" id="navLinks" aria-label="主导航">
+      <a href="#features">核心能力</a>
+      <a href="#workflow">创作流程</a>
+      <a href="#works">作品示例</a>
+      <a href="#insights">创作洞察</a>
+      <a href="#faq">常见问题</a>
+    </nav>
+    <a class="nav-cta" href="#start">免费试用</a>
+  </div>
+</header>
+
+<main id="top">
+
+  <!-- HERO -->
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="wrap hero-grid">
+      <div>
+        <span class="eyebrow">AI 短剧生产引擎 · 2026 全新版本</span>
+        <h1 id="hero-title">西瓜AI短剧，让<em>好故事</em>从灵感到上映只需一杯咖啡的时间</h1>
+        <p class="lead">从一句话创意到完整分镜，西瓜AI短剧把剧本、角色、镜头与配音串成一条流水线。创作者不必再为一个转场熬夜，团队可以把精力留给真正打动人的情绪与细节。</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#start">开始创作短剧 →</a>
+          <a class="btn btn-ghost" href="#works">看看别人的作品</a>
+        </div>
+        <div class="hero-stats">
+          <div><strong>12.6万+</strong><span>创作者在使用</span></div>
+          <div><strong>38万集</strong><span>累计生成短剧</span></div>
+          <div><strong>4.8/5</strong><span>创作者满意度</span></div>
+        </div>
+      </div>
+      <div class="hero-visual">
+        <div class="frame">
+          <img src="https://images.unsplash.com/photo-1478720568477-152d9b164e26?auto=format&fit=crop&w=900&q=80" alt="西瓜AI短剧创作界面中正在编辑的竖屏短剧分镜画面" width="900" height="600" loading="eager">
+        </div>
+        <div class="hero-badge"><i></i>本季度新增 2.1 万部AI短剧</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FEATURES -->
+  <section id="features" aria-labelledby="features-title">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="sec-tag">Core Engine</span>
+        <h2 id="features-title">西瓜AI短剧的六项核心能力</h2>
+        <p>不是把工具堆在一起，而是让每一步都为下一步做好准备。西瓜AI短剧围绕短剧真实的制作节奏，重新设计了创作链条。</p>
+      </div>
+      <div class="feature-grid">
+        <article class="feature-card">
+          <div class="f-icon" aria-hidden="true">✍️</div>
+          <h3>智能剧本引擎</h3>
+          <p>输入人物设定与冲突点，引擎会给出多套有钩子的开场、反转与结尾，每集控制在 60 至 90 秒的黄金节奏内，并保留情绪高点位置标注。</p>
+        </article>
+        <article class="feature-card">
+          <div class="f-icon" aria-hidden="true">🎬</div>
+          <h3>一键分镜生成</h3>
+          <p>剧本确认后自动拆解为镜头表，标注景别、机位与运镜建议。创作者可逐镜调整，也能让西瓜AI短剧按情绪曲线重新编排分镜顺序。</p>
+        </article>
+        <article class="feature-card">
+          <div class="f-icon" aria-hidden="true">🧑‍🎤</div>
+          <h3>角色形象一致性</h3>
+          <p>锁定角色脸型、发型与服装后，跨镜头形象保持统一。多角色同框时自动处理主次关系，避免短剧最常见的角色串脸问题。</p>
+        </article>
+        <article class="feature-card">
+          <div class="f-icon" aria-hidden="true">🔊</div>
+          <h3>情绪化配音合成</h3>
+          <p>提供冷静、急切、委屈、爆发等 18 种情绪声线，支持逐句调节语速与停顿。西瓜AI短剧的配音会跟随画面节奏自动收放。</p>
+        </article>
+        <article class="feature-card">
+          <div class="f-icon" aria-hidden="true">📈</div>
+          <h3>爆款结构复盘</h3>
+          <p>分析已发布短剧的完播曲线，指出观众流失的秒数位置，并给出可执行的修改建议，让第二版比第一版更抓人。</p>
+        </article>
+        <article class="feature-card">
+          <div class="f-icon" aria-hidden="true">🌏</div>
+          <h3>多语种出海适配</h3>
+          <p>中文字幕与配音可同步输出英、日、西、阿等语种版本，并针对不同地区调整称呼与场景细节，帮助AI短剧顺利走向海外市场。</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- WORKFLOW -->
+  <section id="workflow" class="workflow" aria-labelledby="workflow-title">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="sec-tag">Workflow</span>
+        <h2 id="workflow-title">四步完成一部西瓜AI短剧</h2>
+        <p>从灵感落笔到成片导出，西瓜AI短剧把复杂流程压缩成四个清晰阶段，新手也能在半天内完成第一集。</p>
+      </div>
+      <div class="steps">
+        <div class="step">
+          <h3>定设定</h3>
+          <p>填写主角身份、核心矛盾与目标情绪，系统据此生成人物小传与关系网，为后续剧情埋下可延展的伏笔。</p>
+        </div>
+        <div class="step">
+          <h3>写剧本</h3>
+          <p>选择节奏模板，引擎输出分集大纲与完整台词。每一句都标注情绪强度，方便后续配音与表演对齐。</p>
+        </div>
+        <div class="step">
+          <h3>出分镜</h3>
+          <p>自动拆解镜头并生成画面，创作者可替换任意单镜，也能调整景别密度，控制整集的视觉呼吸感。</p>
+        </div>
+        <div class="step">
+          <h3>合成片</h3>
+          <p>配音、字幕、音乐与转场一次合成，导出竖屏或横屏版本。西瓜AI短剧会同步生成封面与标题备选方案。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- WORKS / FILTERABLE CARDS -->
+  <section id="works" aria-labelledby="works-title">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="sec-tag">Showcase</span>
+        <h2 id="works-title">最近在西瓜AI短剧上完成的作品</h2>
+        <p>点选标签快速筛选不同类型，看看其他创作者如何用同一套工具讲出完全不同的故事。</p>
+      </div>
+      <div class="filter-bar" id="filterBar" role="tablist" aria-label="作品类型筛选">
+        <button class="chip active" data-filter="all" role="tab" aria-selected="true">全部</button>
+        <button class="chip" data-filter="xiyan" role="tab" aria-selected="false">都市情感</button>
+        <button class="chip" data-filter="guofeng" role="tab" aria-selected="false">古风权谋</button>
+        <button class="chip" data-filter="xuanyi" role="tab" aria-selected="false">悬疑反转</button>
+        <button class="chip" data-filter="qingchun" role="tab" aria-selected="false">青春治愈</button>
+      </div>
+      <div class="card-grid" id="cardGrid">
+        <article class="drama-card" data-cat="xiyan">
+          <div class="thumb">
+            <img src="https://images.unsplash.com/photo-1493809842364-78817add7ffb?auto=format&fit=crop&w=700&q=80" alt="都市情感短剧《晚风拾信》中夜色下的城市天台场景" width="700" height="438" loading="lazy">
+            <span class="tag">都市情感</span>
+          </div>
+          <div class="drama-body">
+            <h3>《晚风拾信》</h3>
+            <p>一封寄错地址的信，把两个陌生人的夜晚连在了一起。全片 12 集，单集 75 秒，用西瓜AI短剧的分镜锁定功能保持了整部作品的清冷色调。</p>
+            <div class="drama-meta">
+              <span>创作者 林岸</span>
+              <button class="like-btn" data-likes="842" aria-pressed="false">♥ <span>842</span></button>
+            </div>
+          </div>
+        </article>
+        <article class="drama-card" data-cat="guofeng">
+          <div class="thumb">
+            <img src="https://images.unsplash.com/photo-1508804185872-d7badad00f7d?auto=format&fit=crop&w=700&q=80" alt="古风权谋短剧《灯下棋局》中宫殿长廊的夜色场景" width="700" height="438" loading="lazy">
+            <span class="tag">古风权谋</span>
+          </div>
+          <div class="drama-body">
+            <h3>《灯下棋局》</h3>
+            <p>一场没有硝烟的朝堂对弈，胜负只在一盏茶的功夫。西瓜AI短剧为每位角色生成差异化声线，让群戏中的立场对立更加清晰。</p>
+            <div class="drama-meta">
+              <span>创作者 沈砚</span>
+              <button class="like-btn" data-likes="1206" aria-pressed="false">♥ <span>1206</span></button>
+            </div>
+          </div>
+        </article>
+        <article class="drama-card" data-cat="xuanyi">
+          <div class="thumb">
+            <img src="https://images.unsplash.com/photo-1519074069444-1ba4fff66d16?auto=format&fit=crop&w=700&q=80" alt="悬疑反转短剧《第七次开门》中走廊尽头半开的门" width="700" height="438" loading="lazy">
+            <span class="tag">悬疑反转</span>
+          </div>
+          <div class="drama-body">
+            <h3>《第七次开门》</h3>
+            <p>同一扇门，七种结局。创作者用西瓜AI短剧的爆款结构复盘反复调整第 18 秒的悬念释放点，最终完播率提升了近三成。</p>
+            <div class="drama-meta">
+              <span>创作者 岑野</span>
+              <button class="like-btn" data-likes="973" aria-pressed="false">♥ <span>973</span></button>
+            </div>
+          </div>
+        </article>
+        <article class="drama-card" data-cat="qingchun">
+          <div class="thumb">
+            <img src="https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&w=700&q=80" alt="青春治愈短剧《操场上的第三排》中傍晚校园操场场景" width="700" height="438" loading="lazy">
+            <span class="tag">青春治愈</span>
+          </div>
+          <div class="drama-body">
+            <h3>《操场上的第三排》</h3>
+            <p>关于一场迟到了十年的道歉。全片没有反派，靠细腻的台词停顿撑起情绪，西瓜AI短剧的情绪配音让最后一句独白成为弹幕最多的片段。</p>
+            <div class="drama-meta">
+              <span>创作者 苏晚</span>
+              <button class="like-btn" data-likes="658" aria-pressed="false">♥ <span>658</span></button>
+            </div>
+          </div>
+        </article>
+        <article class="drama-card" data-cat="xiyan">
+          <div class="thumb">
+            <img src="https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=700&q=80" alt="都市情感短剧《凌晨两点的餐厅》中暖光下的餐厅座位" width="700" height="438" loading="lazy">
+            <span class="tag">都市情感</span>
+          </div>
+          <div class="drama-body">
+            <h3>《凌晨两点的餐厅》</h3>
+            <p>店员与常客之间的十顿饭，藏着十段没说出口的话。创作者用西瓜AI短剧的角色一致性功能，让主角在半年时间跨度里自然变化。</p>
+            <div class="drama-meta">
+              <span>创作者 何以</span>
+              <button class="like-btn" data-likes="731" aria-pressed="false">♥ <span>731</span></button>
+            </div>
+          </div>
+        </article>
+        <article class="drama-card" data-cat="xuanyi">
+          <div class="thumb">
+            <img src="https://images.unsplash.com/photo-1504384308090-c894fdcc538d?auto=format&fit=crop&w=700&q=80" alt="悬疑反转短剧《静音的会议室》中空荡办公桌与文件" width="700" height="438" loading="lazy">
+            <span class="tag">悬疑反转</span>
+          </div>
+          <div class="drama-body">
+            <h3>《静音的会议室》</h3>
+            <p>一次普通的加班，变成一场关于信任的审问。作品使用西瓜AI短剧的多版本结尾功能，让观众在评论区投票选出最终结局。</p>
+            <div class="drama-meta">
+              <span>创作者 白榆</span>
+              <button class="like-btn" data-likes="1104" aria-pressed="false">♥ <span>1104</span></button>
+            </div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- INSIGHTS -->
+  <section id="insights" class="insights" aria-labelledby="insights-title">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="sec-tag">Insights</span>
+        <h2 id="insights-title">关于AI短剧创作的几点观察</h2>
+        <p>工具改变的是效率，不改变讲故事的底层逻辑。西瓜AI短剧团队在过去一年与数千位创作者交流后，整理出这些值得反复咀嚼的经验。</p>
+      </div>
+      <div class="insight-layout">
+        <div class="article-box">
+          <h3>黄金前五秒，仍然是短剧的生死线</h3>
+          <p>无论由谁执笔，观众在第五秒做出的去留决定几乎没有差别。西瓜AI短剧在生成剧本时会强制要求第一句台词或第一个画面承担「冲突前置」的任务，避免用空镜和寒暄浪费宝贵的时间。</p>
+          <p>实践中，把主角的核心困境压到开头，比任何华丽的摄影都更有效。我们的数据显示，采用冲突前置结构的作品，前五秒留存率平均高出 26%。</p>
+          <h3>角色一致性决定观众的沉浸上限</h3>
+          <p>观众可以接受画面风格朴素，却很难接受角色在第三个镜头换了张脸。西瓜AI短剧把角色一致性作为底层约束，而不是可选项，正是为了让创作者少一点返工，多一点心思放在表演节奏上。</p>
+          <ul>
+            <li>先锁定角色再写剧本，避免后期形象反复调整。</li>
+            <li>每集保留一个清晰的记忆点，可以是台词、道具或动作。</li>
+            <li>结尾留钩子但不硬拗，反转要为下一集服务而不是为惊讶服务。</li>
+            <li>配音情绪要与画面景别匹配，特写配平缓声音往往更有张力。</li>
+          </ul>
+          <p>西瓜AI短剧相信，AI 负责把重复劳动接走，创作者负责把人心留下。未来的短剧市场不会缺少作品，只会缺少让人记住的角色。</p>
+        </div>
+        <aside class="side-card" id="start">
+          <h3>现在就开始你的第一集</h3>
+          <p>不需要摄影棚，不需要完整剧组。一个想法，一段对话，西瓜AI短剧就能帮你把故事立起来。</p>
+          <a class="btn btn-primary" href="#top" id="startBtn">免费创建短剧项目</a>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section id="faq" aria-labelledby="faq-title">
+    <div class="wrap">
+      <div class="sec-head" style="margin-inline:auto;text-align:center;">
+        <span class="sec-tag">FAQ</span>
+        <h2 id="faq-title">关于西瓜AI短剧的常见问题</h2>
+        <p>还没决定要不要尝试？这些回答也许能帮你更快下判断。</p>
+      </div>
+      <div class="faq-list" id="faqList">
+        <div class="faq-item open">
+          <button class="faq-q" aria-expanded="true">我没有编剧经验，能用西瓜AI短剧吗？<span class="arrow">+</span></button>
+          <div class="faq-a">可以。西瓜AI短剧提供从人物设定到分集大纲的引导式流程，你只需要回答几个关于角色和目标情绪的问题，系统就会生成可继续打磨的剧本草稿。超过一半的用户在注册后第一天就完成了自己的第一集。</div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-q" aria-expanded="false">生成的短剧可以商用吗？<span class="arrow">+</span></button>
+          <div class="faq-a">在付费方案下，通过西瓜AI短剧生成并导出的成片可用于商业发行与平台分账。我们建议发布前仔细阅读具体授权条款，并在作品中标注创作工具信息。</div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-q" aria-expanded="false">角色形象能保持整部剧统一吗？<span class="arrow">+</span></button>
+          <div class="faq-a">可以。锁定角色特征后，西瓜AI短剧会在所有镜头中沿用同一形象描述，并自动处理发型、服装与光线的一致性，减少反复生成的次数。</div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-q" aria-expanded="false">支持竖屏平台直接发布吗？<span class="arrow">+</span></button>
+          <div class="faq-a">支持。导出时可选 9:16 竖屏、16:9 横屏与 1:1 方形三种比例，并自动生成适配不同平台的封面与标题建议，减少二次处理。</div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-q" aria-expanded="false">西瓜AI短剧和普通视频剪辑软件有什么不同？<span class="arrow">+</span></button>
+          <div class="faq-a">剪辑软件处理的是已有素材，西瓜AI短剧处理的是从创意到素材的全过程。它把剧本、角色、分镜和配音放在同一个项目里协同，改变的是生产方式，而不只是操作界面。</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA band -->
+  <div class="wrap">
+    <section class="cta-band" aria-labelledby="cta-title">
+      <div>
+        <h2 id="cta-title">下一部被记住的短剧，也许就从今天开始</h2>
+        <p>把想法交给西瓜AI短剧，把注意力留给角色。新用户可获得首次完整项目的生成额度，足够做完一集并看到观众的真实反馈。</p>
+      </div>
+      <a class="btn btn-primary" href="#top" id="ctaBtn">领取体验额度</a>
+    </section>
+  </div>
+
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-grid">
+      <div>
+        <a class="logo" href="#top"><span class="logo-mark">西</span>西瓜AI短剧</a>
+        <p>面向短剧创作者的AI生产平台，覆盖剧本生成、分镜设计、角色配音与成片导出，帮助团队把创意更快变成作品。</p>
+      </div>
+      <div>
+        <h4>产品</h4>
+        <ul>
+          <li><a href="#features">核心能力</a></li>
+          <li><a href="#workflow">创作流程</a></li>
+          <li><a href="#works">作品示例</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>资源</h4>
+        <ul>
+          <li><a href="#insights">创作洞察</a></li>
+          <li><a href="#faq">常见问题</a></li>
+          <li><a href="#start">开始创作</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>关注我们</h4>
+        <ul>
+          <li><a href="#top">创作者社区</a></li>
+          <li><a href="#top">作品征集</a></li>
+          <li><a href="#top">商务合作</a></li>
+        </ul>
+        <div class="tool-row">
+          <button class="tool-btn" id="copyBtn">复制本页链接</button>
+          <button class="tool-btn" id="shareBtn">分享给伙伴</button>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 西瓜AI短剧 · 让每个好故事都被看见</span>
+      <span>本页面内容用于展示西瓜AI短剧的品牌与产品信息</span>
+    </div>
+  </div>
+</footer>
+
+<button id="toTop" aria-label="回到顶部">↑</button>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="modal-mask" id="modalMask">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <h3 id="modalTitle">分享西瓜AI短剧</h3>
+    <p id="modalText">复制下方链接，把西瓜AI短剧分享给一起做短剧的伙伴。</p>
+    <button class="btn btn-primary" id="modalClose">知道了</button>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* 移动端导航折叠 */
+  var navToggle = document.getElementById('navToggle');
+  var navLinks = document.getElementById('navLinks');
+  navToggle.addEventListener('click', function(){
+    var open = navLinks.classList.toggle('open');
+    navToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+    navToggle.textContent = open ? '✕' : '☰';
+  });
+  navLinks.addEventListener('click', function(e){
+    if(e.target.tagName === 'A'){
+      navLinks.classList.remove('open');
+      navToggle.setAttribute('aria-expanded','false');
+      navToggle.textContent = '☰';
+    }
+  });
+
+  /* Toast */
+  var toast = document.getElementById('toast');
+  var toastTimer;
+  function showToast(msg){
+    toast.textContent = msg;
+    toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ toast.classList.remove('show'); }, 2200);
+  }
+
+  /* Modal */
+  var mask = document.getElementById('modalMask');
+  var modalText = document.getElementById('modalText');
+  var modalTitle = document.getElementById('modalTitle');
+  function openModal(title, text){
+    modalTitle.textContent = title;
+    modalText.textContent = text;
+    mask.classList.add('show');
+  }
+  document.getElementById('modalClose').addEventListener('click', function(){
+    mask.classList.remove('show');
+  });
+  mask.addEventListener('click', function(e){
+    if(e.target === mask) mask.classList.remove('show');
+  });
+  document.addEventListener('keydown', function(e){
+    if(e.key === 'Escape') mask.classList.remove('show');
+  });
+
+  /* 点赞 */
+  document.querySelectorAll('.like-btn').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var base = parseInt(btn.getAttribute('data-likes'),10);
+      var numEl = btn.querySelector('span');
+      var liked = btn.classList.toggle('liked');
+      btn.setAttribute('aria-pressed', liked ? 'true' : 'false');
+      numEl.textContent = liked ? base + 1 : base;
+      btn.style.transform = 'scale(1.12)';
+      setTimeout(function(){ btn.style.transform = ''; }, 160);
+    });
+  });
+
+  /* 标签筛选 */
+  var chips = document.querySelectorAll('#filterBar .chip');
+  var cards = document.querySelectorAll('#cardGrid .drama-card');
+  var grid = document.getElementById('cardGrid');
+  var emptyTip = document.createElement('p');
+  emptyTip.className = 'empty-tip';
+  emptyTip.textContent = '该分类暂时没有作品，换一个标签看看。';
+
+  chips.forEach(function(chip){
+    chip.addEventListener('click', function(){
+      chips.forEach(function(c){ c.classList.remove('active'); c.setAttribute('aria-selected','false'); });
+      chip.classList.add('active');
+      chip.setAttribute('aria-selected','true');
+      var f = chip.getAttribute('data-filter');
+      var visible = 0;
+      cards.forEach(function(card){
+        var match = (f === 'all' || card.getAttribute('data-cat') === f);
+        card.style.display = match ? '' : 'none';
+        if(match) visible++;
+      });
+      if(visible === 0){ grid.appendChild(emptyTip); }
+      else if(emptyTip.parentNode){ emptyTip.parentNode.removeChild(emptyTip); }
+    });
+  });
+
+  /* FAQ 展开折叠 */
+  document.querySelectorAll('#faqList .faq-item').forEach(function(item){
+    var q = item.querySelector('.faq-q');
+    q.addEventListener('click', function(){
+      var isOpen = item.classList.contains('open');
+      document.querySelectorAll('#faqList .faq-item').forEach(function(it){
+        it.classList.remove('open');
+        it.querySelector('.faq-q').setAttribute('aria-expanded','false');
+      });
+      if(!isOpen){
+        item.classList.add('open');
+        q.setAttribute('aria-expanded','true');
+      }
+    });
+  });
+
+  /* 复制链接 */
+  document.getElementById('copyBtn').addEventListener('click', function(){
+    var url = window.location.href;
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(url).then(function(){
+        showToast('链接已复制，去分享吧');
+      }).catch(function(){
+        showToast('复制失败，请手动复制地址栏链接');
+      });
+    } else {
+      var ta = document.createElement('textarea');
+      ta.value = url;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); showToast('链接已复制，去分享吧'); }
+      catch(err){ showToast('复制失败，请手动复制地址栏链接'); }
+      document.body.removeChild(ta);
+    }
+  });
+
+  /* 分享弹窗 */
+  document.getElementById('shareBtn').addEventListener('click', function(){
+    openModal('分享西瓜AI短剧', '把西瓜AI短剧介绍给正在筹备短剧的朋友，一起从脚本走到成片。');
+  });
+
+  /* 开始创作 / CTA */
+  function startAction(){
+    openModal('创建你的短剧项目', '西瓜AI短剧已为你准备好第一集模板。填写主角与核心矛盾，即可生成剧本大纲与分镜草稿。');
+  }
+  document.getElementById('startBtn').addEventListener('click', function(e){ e.preventDefault(); startAction(); });
+  document.getElementById('ctaBtn').addEventListener('click', function(e){ e.preventDefault(); startAction(); });
+
+  /* 回到顶部 */
+  var toTop = document.getElementById('toTop');
+  window.addEventListener('scroll', function(){
+    if(window.scrollY > 480){ toTop.classList.add('show'); }
+    else { toTop.classList.remove('show'); }
+  }, {passive:true});
+  toTop.addEventListener('click', function(){
+    window.scrollTo({top:0, behavior:'smooth'});
+  });
+})();
+</script>
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Brand",
+  "name": "西瓜AI短剧",
+  "description": "西瓜AI短剧是面向创作者的AI短剧生产平台，提供智能剧本生成、分镜设计、角色配音与成片预览，助力短剧团队高效完成从创意到上映的全流程。",
+  "url": "https://www.xiguaaiduanju.example.com/",
+  "logo": "https://www.xiguaaiduanju.example.com/logo.png",
+  "sameAs": [],
+  "slogan": "让每个好故事都被看见",
+  "foundingDate": "2024",
+  "brand": {
+    "@type": "Organization",
+    "name": "西瓜AI短剧",
+    "areaServed": "CN",
+    "knowsAbout": ["AI短剧", "智能剧本", "分镜生成", "短剧创作平台"]
+  }
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "name": "西瓜AI短剧",
+  "url": "https://www.xiguaaiduanju.example.com/",
+  "inLanguage": "zh-CN",
+  "potentialAction": {
+    "@type": "SearchAction",
+    "target": "https://www.xiguaaiduanju.example.com/search?q={search_term_string}",
+    "query-input": "required name=search_term_string"
+  }
+}
+</script>
+</body>
+</html>
